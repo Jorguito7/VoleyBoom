@@ -392,6 +392,211 @@ button:hover:not(:disabled){border-color:var(--sombra)}
   body:not(.menu) #ui:has(>button:nth-of-type(3):last-of-type){grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   body:not(.menu) #ui:has(>button:nth-of-type(3):last-of-type)>button{padding-left:3px;padding-right:3px;font-size:14px}
 }
+
+/* ===== Estética Fanzine / Planilla de Club de Barrio (sin perder modos ni persistencia) ===== */
+:root{
+  --zine-paper:#e5dac3;
+  --zine-kraft:#cbb894;
+  --zine-ink:#1a2228;
+  --zine-ink2:#36424a;
+  --zine-gold:#e3b236;
+  --zine-gold-dark:#8d650c;
+  --zine-tape:#efe6cf;
+  --zine-shadow:#12171b;
+  --font-display:"Courier New","Liberation Mono","DejaVu Sans Mono",monospace;
+  --font-body:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+}
+html,body{
+  background-color:var(--zine-kraft);
+  color:var(--zine-ink);
+  color-scheme:light;
+  font-family:var(--font-body);
+}
+body{
+  background-image:
+    radial-gradient(rgba(26,34,40,.14) 1px, transparent 0),
+    repeating-linear-gradient(0deg, rgba(26,34,40,.03) 0 2px, transparent 2px 5px),
+    linear-gradient(180deg, #d7c7a8 0%, #c6b18b 100%);
+  background-size:14px 14px, 100% 100%, 100% 100%;
+}
+h1{
+  color:var(--zine-ink);
+  background:var(--zine-tape);
+  border:2px solid var(--zine-ink);
+  border-bottom:4px solid var(--zine-ink);
+  padding:4px 12px 6px;
+  box-shadow:3px 3px 0 var(--zine-shadow);
+  transform:rotate(-1.2deg);
+  letter-spacing:.06em;
+}
+.badge{
+  background:var(--zine-gold);
+  color:var(--zine-ink);
+  border:1.5px solid var(--zine-ink);
+  border-radius:1px;
+}
+.subtitle{
+  color:var(--zine-ink);
+  opacity:.92;
+  font-weight:700;
+  letter-spacing:.06em;
+  background:rgba(233,223,199,.78);
+  border:1.5px dashed var(--zine-ink);
+  padding:2px 10px;
+  transform:rotate(.6deg);
+}
+#score,.card{
+  background:var(--zine-paper);
+  color:var(--zine-ink);
+  border:2px solid var(--zine-ink);
+  border-radius:1px;
+  box-shadow:4px 4px 0 var(--zine-shadow);
+}
+.card h2{
+  color:var(--zine-ink);
+  border-bottom:2px solid var(--zine-ink);
+  padding-bottom:3px;
+}
+.card p{color:var(--zine-ink);opacity:1}
+.board b{
+  background:var(--zine-tape);
+  color:var(--zine-ink);
+  border:2px solid var(--zine-ink);
+  border-bottom-width:5px;
+  border-radius:1px;
+}
+.rot-pill{
+  background:var(--zine-ink);
+  color:var(--zine-paper);
+  border:1.5px solid var(--zine-ink);
+  border-radius:1px;
+}
+.rot-pill.soft{
+  background:var(--zine-tape);
+  color:var(--zine-ink);
+  border-style:dashed;
+}
+canvas{
+  border:3px solid var(--zine-ink);
+  border-radius:1px;
+  box-shadow:5px 5px 0 var(--zine-shadow);
+  background:#232a30;
+}
+button,select,input{
+  font-family:var(--font-body);
+  border-radius:1px;
+  border:2px solid var(--zine-ink);
+  background:var(--zine-tape);
+  color:var(--zine-ink);
+}
+button{
+  background:var(--zine-paper);
+  color:var(--zine-ink);
+  border:2px solid var(--zine-ink);
+  border-bottom:4px solid var(--zine-ink);
+  box-shadow:3px 3px 0 var(--zine-shadow);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+button.big{
+  background:var(--zine-gold);
+  color:var(--zine-ink);
+  border:2.5px solid var(--zine-ink);
+  border-bottom:5px solid var(--zine-ink);
+  box-shadow:4px 4px 0 var(--zine-shadow);
+}
+button.sec{
+  background:var(--zine-tape);
+  color:var(--zine-ink);
+  border:2px dashed var(--zine-ink);
+  border-bottom:4px solid var(--zine-ink);
+}
+button:hover:not(:disabled){
+  border-color:var(--zine-ink);
+  filter:none;
+  background:#f3ead5;
+}
+button.big:hover:not(:disabled){background:#ecc049}
+button:active:not(:disabled),.rc button.tocado{
+  transform:translate(2px,3px);
+  box-shadow:1px 1px 0 var(--zine-shadow);
+}
+.hero-bar{
+  background:var(--zine-tape);
+  color:var(--zine-ink);
+  border:2px dashed var(--zine-ink);
+  border-radius:1px;
+  box-shadow:3px 3px 0 var(--zine-shadow);
+}
+.xp-track{
+  background:rgba(26,34,40,.18);
+  border:1px solid var(--zine-ink);
+  border-radius:0;
+  height:9px;
+}
+.xp-track i{background:var(--zine-gold)}
+.bar,.pad,.line{
+  background:var(--zine-tape);
+  border:2px solid var(--zine-ink);
+  border-radius:1px;
+}
+.bar.jump em{background:rgba(227,178,54,.42)}
+.bar i{background:#3e7d4b}
+.bar b{background:var(--zine-ink)}
+.line i{background:var(--zine-ink)}
+.rc button.ya{background:var(--zine-gold);color:var(--zine-ink)}
+body.menu #ui>button:nth-of-type(4){
+  background:var(--zine-tape);
+  border-style:solid;
+  border-left:6px solid var(--zine-ink);
+  position:relative;
+}
+body.menu #ui>button:nth-of-type(4)::before{
+  content:"[CLIP]";
+  display:block;
+  font-size:10px;
+  letter-spacing:.12em;
+  opacity:.75;
+  margin-bottom:2px;
+}
+body.menu #ui>button.big.full::before{
+  content:"»» PLANILLA DE PARTIDO ««";
+  display:block;
+  font-size:11px;
+  letter-spacing:.1em;
+  opacity:.82;
+  margin-bottom:2px;
+}
+#quit{
+  background:var(--zine-gold);
+  color:var(--zine-ink);
+  border:2px solid var(--zine-ink);
+  box-shadow:2px 2px 0 var(--zine-shadow);
+}
+#rmB{
+  background:var(--zine-gold);
+  color:var(--zine-ink);
+  border:2px solid var(--zine-ink);
+  box-shadow:3px 3px 0 var(--zine-shadow);
+}
+
+/* 1.4: celular vertical */
+@media(max-width:919px) and (orientation:portrait){
+  body.menu h1{font-size:min(10vw,52px);white-space:nowrap;margin-bottom:6px;padding:2px 8px 4px}
+  body.menu .badge{font-size:11px}
+  body.menu .subtitle{font-size:12px;letter-spacing:0;margin-bottom:8px}
+  body.menu:has(#ui>.card h2){justify-content:flex-start;padding:8px}
+  body.menu:has(#ui>.card h2) h1,body.menu:has(#ui>.card h2) .subtitle,body.menu:has(#ui>.card h2) #ui>p{display:none}
+  body.menu:has(#ui>.card h2) #ui{gap:8px}
+  body.menu:has(#ui>.card h2) .card{padding:8px 10px}
+  body.menu:has(#ui>.card h2) .card h2{font-size:17px;margin:0 0 6px}
+  body.menu:has(#ui>.card h2) .card p{font-size:14px;line-height:1.35;margin:0}
+  body.menu:has(#ui>.card h2) #ui>button{min-height:46px;padding:4px 6px;font-size:15px;margin:0}
+  body.menu:has(#ui>.card h2) #ui>button::before{display:none!important}
+  body:not(.menu) #score{width:calc(100% - 100px)}
+  body:not(.menu) #quit{font-size:13px;padding:4px 8px}
+  body:not(.menu) #ui:has(>button:nth-of-type(3):last-of-type)>button{font-size:13px;letter-spacing:0}
+}
 </style>
 </head>
 <body>
@@ -701,11 +906,14 @@ function draw() {
     drawBall();
     for (const q of parts) { ctx.globalAlpha = Math.min(1, q.life * 3); dot(q.x, q.y, 3, q.color); }
     ctx.globalAlpha = 1;
-    ctx.font = '700 13px system-ui,sans-serif';
+    ctx.strokeStyle = 'rgba(233,223,199,.22)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(4, 4, 352, 592);
+    ctx.font = '700 13px "Courier New",monospace';
     if (G.read) {
-        pill(G.read.x, 274, ctx.measureText(G.read.text).width + 20, 20, '#16202bdd', '#ffd23f');
+        pill(G.read.x, 222, ctx.measureText(G.read.text).width + 20, 20, '#16202bdd', '#ffd23f');
         ctx.fillStyle = '#ffd23f';
-        ctx.fillText(G.read.text, G.read.x, 278.5);
+        ctx.fillText(G.read.text, G.read.x, 226.5);
     }
     const energy = 100 - tired();
     pill(62, 584, 108, 22, '#16202bcc');
@@ -1415,8 +1623,8 @@ const trainingMenu = () => screen('Elegí qué practicar antes del partido', [
 
 function tutorial(tab = 'remate') {
     const body = {
-        remate: `<div class="card"><h2>Práctica de Remate</h2><p>Primer toque o <b>SPACE</b> para saltar. Después <b>deslizá en cualquier parte</b>: a un costado manda la pelota al lado contrario, hacia arriba pega fuerte y hacia abajo hace un globo. Un toque sin deslizar pega derecho.</p><div class="keys"><span class="keycap"><em>CLIC/TOQUE</em> Saltar / Pegar</span><span class="keycap"><em>SPACE</em> Acción</span></div></div>`,
-        recepcion: `<div class="card"><h2>Recepción y Líbero</h2><p>Arrastrá en la cancha para moverte (joystick relativo) o usá teclado. Tocá <b>Recibir</b> justo cuando se ilumine el borde dorado (<b>¡Ahora!</b>). Usá <b>Plancha</b> para llegar a pelotas difíciles.</p><div class="keys"><span class="keycap"><em>WASD / ↑↓←→</em> Mover</span><span class="keycap"><em>SPACE</em> Recibir</span><span class="keycap"><em>SHIFT</em> Plancha</span></div></div>`,
+        remate: `<div class="card"><h2>Práctica de Remate</h2><p><b>Tocá</b> para pedir el armado y <b>tocá otra vez</b> para saltar (en el partido el armado llega solo). Después <b>deslizá en cualquier parte</b>: a un costado manda la pelota al lado contrario, hacia arriba pega fuerte y hacia abajo hace un globo. Un toque sin deslizar pega derecho.</p><div class="keys"><span class="keycap"><em>CLIC/TOQUE</em> Saltar / Pegar</span><span class="keycap"><em>SPACE</em> Acción</span></div></div>`,
+        recepcion: `<div class="card"><h2>Recepción y Líbero</h2><p>Arrastrá en la cancha para moverte (joystick relativo). Tocá <b>Recibir</b> justo cuando se ilumine el borde dorado (<b>¡Ahora!</b>). Usá <b>Plancha</b> para llegar a pelotas difíciles.</p><div class="keys"><span class="keycap"><em>WASD / ↑↓←→</em> Mover</span><span class="keycap"><em>SPACE</em> Recibir</span><span class="keycap"><em>SHIFT</em> Plancha</span></div></div>`,
         armado: `<div class="card"><h2>Armado y Lectura</h2><p>Leé de dónde viene el pase y cuántos bloqueadores saltan (<b>DOBLE</b> o <b>TRIPLE</b>). Elegí a qué zona y tempo jugar cuando la pelota esté en el punto dulce.</p><div class="keys"><span class="keycap"><em>← ↑ → ↓</em> Elegir zona</span><span class="keycap"><em>CLIC</em> Tocá al atacante</span><span class="keycap"><em>GAMEPAD</em> D-Pad</span></div></div>`,
         retos: `<div class="card"><h2>Mini Retos y Rotación 5-1</h2><p>En el partido aparecen retos rápidos de <b>bloqueo</b> (barra verde), <b>defensa de remate</b> (dirección) y <b>saque</b> (cargar y soltar en zona verde). Arriba en el tablero ves siempre tu rotación <b>5-1 (R1–R6)</b> y la zona del armador.</p><div class="keys"><span class="keycap"><em>M</em> Sonido</span><span class="keycap"><em>ESC</em> Volver / Salir</span></div></div>`
     }[tab];
