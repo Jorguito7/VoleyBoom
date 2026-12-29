@@ -373,6 +373,25 @@ body:not(.menu) .subtitle{display:none}
   body.rematando:has(>#rmB) #ui{font-size:13px;padding-right:90px}
   body.recibiendo canvas,body.rematando:has(>#rmB) canvas{height:max(240px,min(calc(100dvh - 205px),calc((100vw - 8px)*1.637)))!important}
 }
+/* Android */
+body.armando #armMsg{display:none}
+body.armando canvas{height:max(240px,min(calc(100dvh - 270px),calc((100vw - 8px)*1.637)))!important}
+.keys,.keycap{display:none!important}
+body{overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+input,select{user-select:text;-webkit-user-select:text}
+button:hover:not(:disabled){border-color:var(--sombra)}
+/* Partido: marcador compacto y tres opciones en una fila */
+@media(max-width:919px) and (orientation:portrait){
+  body:not(.menu) #score:has(.board){min-height:0;padding:3px 6px}
+  body:not(.menu) #score .board b{font-size:22px;min-width:40px;padding:0 4px;border-bottom-width:3px}
+  body:not(.menu) #score .board i{font-size:10px;line-height:1.1}
+  body:not(.menu) #score .board span{font-size:13px;line-height:1.15}
+  body:not(.menu) #score:has(.board) .rot-bar{margin-top:3px;gap:4px;flex-wrap:wrap}
+  body:not(.menu) #score:has(.board) .rot-pill{font-size:10px;padding:1px 6px;letter-spacing:0;white-space:nowrap}
+  body:not(.menu) #score:has(.board) small{margin-top:1px!important;font-size:12px;line-height:1.2}
+  body:not(.menu) #ui:has(>button:nth-of-type(3):last-of-type){grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  body:not(.menu) #ui:has(>button:nth-of-type(3):last-of-type)>button{padding-left:3px;padding-right:3px;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -1717,7 +1736,7 @@ function key(e){keys[e.code]=e.type==='keydown';if(e.type!=='keydown')return;
   if(e.code==='Space'){e.preventDefault();if(!e.repeat)RecepcionController.receive()}if(e.code.startsWith('Shift'))RecepcionController.dive()}
 const RADIO=52,MUERTA=8;
 function bind(){const cv=ctx.canvas,ui=$('ui');cv.style.touchAction='none';soltar();document.body.classList.add('recibiendo');
-  ui.innerHTML='<p>Arrastrá en la cancha o usá <span class="keycap"><em>WASD</em></span></p><div class="rc"><button id="rcD">Plancha (SHIFT)</button><button id="rcR">Recibir (SPACE)</button></div><div class="rco"><label><input type="checkbox" id="rcOn"> Plancha</label><label><input type="checkbox" id="rcAy"> Aviso «ahora»</label></div>';
+  ui.innerHTML='<p>Arrastrá en la cancha para moverte</p><div class="rc"><button id="rcD">Plancha</button><button id="rcR">Recibir</button></div><div class="rco"><label><input type="checkbox" id="rcOn"> Plancha</label><label><input type="checkbox" id="rcAy"> Aviso «ahora»</label></div>';
   const boton=(id,fn)=>{const b=$(id);b.onpointerdown=e=>{e.preventDefault();b.classList.add('tocado');fn()};
     b.onpointerup=b.onpointercancel=b.onpointerleave=()=>b.classList.remove('tocado');b.onclick=e=>{if(!e.detail)fn()}};
   boton('rcR',()=>RecepcionController.receive());boton('rcD',()=>RecepcionController.dive());
@@ -1850,10 +1869,10 @@ const Armado = (() => {
         if (finished || st !== s || s.pick !== null || k < 0 || k >= opts.length) return;
         finish(k, computeQuality(s, opts[k], atTime ?? now()));
       };
-      ui.innerHTML = '<p id="armMsg"><b>¡Armá!</b> Leé el bloqueo rival (<span class="keycap"><em>← ↑ → ↓</em></span> o clic en la cancha).</p>';
+      ui.innerHTML = '<p id="armMsg"><b>¡Armá!</b> Leé el bloqueo rival y tocá un botón o al atacante.</p>';
       opts.forEach((o, i) => {
         const b = document.createElement('button');
-        b.textContent = `${ARROW[i]} ${o.back ? 'Fondo' : 'Zona'} ${o.zone}\n${o.tempo}`;
+        b.textContent = `${o.back ? 'Fondo' : 'Zona'} ${o.zone}\n${o.tempo}`;
         b.style.touchAction = 'none'; b.style.minHeight = '56px';
         const len = o.tempo === 'rápida' ? 22 : o.tempo === 'media' ? 44 : 66;
         b.style.backgroundImage = 'linear-gradient(#24558c,#24558c)';
@@ -2288,7 +2307,7 @@ const Remate = (() => {
         return new Promise(done => {
             on = true; inMatch = true; matchResolve = done;
             zi = zone < -1 ? 0 : zone > 1 ? 2 : 1; nb = clamp(blockCount || 2, 1, 3); layerKey = -1; reset();
-            $('ui').innerHTML = '<p><b>¡Tu ataque!</b> Tocá la cancha o <span class="keycap"><em>SPACE</em></span>: saltás. Después <b>deslizá</b> para apuntar (sale al lado contrario) o tocá para pegar derecho.</p>';
+            $('ui').innerHTML = '<p><b>¡Tu ataque!</b> Tocá la cancha: saltás. Después <b>deslizá</b> para apuntar (sale al lado contrario) o tocá para pegar derecho.</p>';
             const bt = document.createElement('button'); bt.id = 'rmB'; bt.type = 'button'; bt.textContent = 'Saltar\nPegar'; document.body.appendChild(bt);
             bt.onpointerdown = e => { e.preventDefault(); hit(ballX, ballY); }; bt.onclick = e => { if (!e.detail) hit(ballX, ballY); };
             bindInput(); serve();
@@ -2352,6 +2371,14 @@ setInterval(() => {
     held = now;
 }, 80);
 menu();
+// Android: botón Atrás y vibración
+window.androidBack = () => {
+    if (inMenu() && !buttons().some(b => b.textContent.includes('Volver'))) return 'exit';
+    back(); return 'ok';
+};
+for (const [k, ms] of [['spike', 35], ['block', 60], ['perfect', 25]]) {
+    const f = SFX[k]; SFX[k] = (...a) => { navigator.vibrate?.(ms); return f(...a); };
+}
 </script>
 </body>
 </html>
