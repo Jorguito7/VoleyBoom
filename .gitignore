@@ -1,13 +1,19 @@
 # Generados al compilar
 android/obj/
 android/classes.dex
-android/u.apk
-android/a.apk
+
 # APKs de la aplicación - mantener fuera del repo
 *.apk
 
 # Clave de firma: nunca subirla
 *.keystore
+
+# Archivos de entorno y configuración sensibles
+*.env*
+*.jks
+
+# Archivos comprimidos
+*.zip
 
 # Configuraciones sensibles - nunca subir
 supabase.sql

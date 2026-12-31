@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://uegcqyxxzbbevlvwkifk.supabase.co https://gist.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16202b">
@@ -257,7 +258,11 @@ function cleanKit(k) {
 }
 function kitScreen() {
     const k = cleanKit(hero.kit), names = { '#24558c': 'Azul', '#1f7a4d': 'Verde', '#6b3fa0': 'Violeta', '#1a2228': 'Negro', '#d9661f': 'Naranja', '#f4eedf': 'Blanco', '#ffd23f': 'Amarillo' };
-    const opts = v => Object.entries(names).map(([c, n]) => `<option value="${c}"${c === v ? ' selected' : ''}>${n}</option>`).join('');
+    const need = { '#6b3fa0': 3, '#d9661f': 6, '#ffd23f': 10 }, wins = rank.wins();
+    const opts = v => Object.entries(names).map(([c, n]) => {
+        const locked = c !== v && wins < (need[c] || 0);
+        return `<option value="${c}"${c === v ? ' selected' : ''}${locked ? ' disabled' : ''}>${n}${locked ? ` (${wins}/${need[c]} victorias)` : ''}</option>`;
+    }).join('');
     screen('Tu ropa en la cancha' + (hero.role === 'Líbero' ? ' (de líbero usás la camiseta de líbero)' : ''), [
         ['Guardar', () => {
             hero.kit = cleanKit({ c: $('kc').value, d: $('kd').value, n: $('kn').value });
@@ -1241,7 +1246,8 @@ async function match(mode) {
         saveCup();
     }
     const st = G.st || [{ ace: 0, techo: 0 }, { ace: 0, techo: 0 }], all = top + ok + miss;
-    await choose(`Aces ${st[0].ace}-${st[1].ace}. Bloqueos ${st[0].techo}-${st[1].techo}. Tus errores: ${miss}. Efectividad: ${all ? Math.round((top + ok) * 100 / all) : 0}%.${extra}`, ['Volver al vestuario'], 60);
+    const next = await choose(`Aces ${st[0].ace}-${st[1].ace}. Bloqueos ${st[0].techo}-${st[1].techo}. Tus errores: ${miss}. Efectividad: ${all ? Math.round((top + ok) * 100 / all) : 0}%.${extra}`, ['Volver al vestuario', 'Jugar otro'], 60);
+    if (next === 1) { G = null; return match(mode); }
     menu();
 }
 async function trainStats() {
@@ -1280,7 +1286,7 @@ const menu = () => screen(notice, [
     ['Más opciones', more, 'sec util'],
     ['GitHub', () => {
         if (PUBLIC_SITE_URL.startsWith('https://')) return window.open(PUBLIC_SITE_URL, '_blank', 'noopener,noreferrer');
-        notice = 'El repositorio es privado y todavía no hay sitio público configurado.';
+        notice = 'Todavía no hay un sitio público configurado.';
         menu();
     }, 'sec util']
 ], (typeof rank === 'undefined' ? '' : rank.card()) + heroCard());
@@ -2265,7 +2271,7 @@ for (const [k, ms] of [['spike', 35], ['block', 60], ['perfect', 25]]) {
 </script>
 <script>
 // ===== Bloque A: updates en espera, admin y GitHub =====
-const APP_BUILD = 7; // igual al versionCode de la APK: subilo en cada versión
+const APP_BUILD = 8; // igual al versionCode de la APK: subilo en cada versión
 const RELEASE_MANIFEST_URL = ''; // URL "raw" del Gist público, SIN el hash de la revisión
 const GITHUB_REPO_URL = 'https://github.com/Jorguito7/VoleyBoom';
 const ADMIN_PIN = '2580'; // cambialo. Se ve en el código: no es seguridad real
@@ -2310,7 +2316,7 @@ const upd = (() => {
         show();
     }
     const links = () => `<div class="card" style="grid-column:1/-1">${[['Repositorio', ''], ['Versiones', '/releases'], ['Reportar un problema', '/issues']]
-        .map(([n, p]) => `<a class="upl" href="${GITHUB_REPO_URL + p}" rel="noopener noreferrer">${n} ↗</a>`).join('')}<small>El repositorio es privado: solo entran las cuentas invitadas.</small></div>`;
+        .map(([n, p]) => `<a class="upl" href="${GITHUB_REPO_URL + p}" rel="noopener noreferrer">${n} ↗</a>`).join('')}</div>`;
     function panel() {
         const items = cfg.tester ? MODES.map(m => [`Modo: ${m}`, () => { cfg.mode = m; later = false; store(); show(); panel(); }, cfg.mode === m ? 'big' : 'sec']) : [];
         if (cfg.tester) items.push(['Salir de admin', () => { cfg = { tester: false, mode: 'auto' }; store(); show(); more(); }, 'full sec']);
@@ -2348,17 +2354,22 @@ const BackendAPI = (() => {
         if (!online) return { ok: false, error: 'Modo sin conexión.' };
         try {
             const r = await fetch(BASE + path, {
+                signal: AbortSignal.timeout?.(8000),
                 method: body ? 'POST' : 'GET', body: body && JSON.stringify(body),
                 headers: { apikey: SUPABASE_ANON_KEY, ...(!anon && ses?.access_token && { Authorization: 'Bearer ' + ses.access_token }), 'Content-Type': 'application/json', ...extra }
             });
-            const text = await r.text(), data = text ? JSON.parse(text) : null;
+            const text = await r.text(), data = (() => { try { return text ? JSON.parse(text) : null; } catch (e) { return null; } })();
             return r.ok ? { ok: true, data } : { ok: false, status: r.status, error: data?.msg || data?.error_description || data?.message || 'Error del servidor.' };
         } catch (e) { return { ok: false, error: 'No hay conexión.' }; }
     }
-    async function refresh() {
-        if (!ses?.refresh_token || Date.now() < ses.expires_at * 1000 - 60000) return;
-        const r = await call('/auth/v1/token?grant_type=refresh_token', { refresh_token: ses.refresh_token }, {}, true);
-        if (r.ok) keep(r.data);
+    let refreshing = null;
+    function refresh() {
+        if (!ses?.refresh_token || Date.now() < ses.expires_at * 1000 - 60000) return Promise.resolve();
+        return refreshing ||= (async () => {
+            const r = await call('/auth/v1/token?grant_type=refresh_token', { refresh_token: ses.refresh_token }, {}, true);
+            if (r.ok) keep(r.data);
+            else if (r.status === 400 || r.status === 401) keep(null); // token revocado
+        })().finally(() => refreshing = null);
     }
     async function auth(path, email, password) {
         keep(null);
@@ -2383,10 +2394,11 @@ const BackendAPI = (() => {
         register: (e, p) => auth('/auth/v1/signup', e, p),
         login: (e, p) => auth('/auth/v1/token?grant_type=password', e, p),
         logout: () => keep(null),
-        submitScore: async e => {
-            const r = await own('scores', 'points');
-            if (r.ok && r.data?.[0]?.points > e.points) return { ok: true }; // no pisar un puntaje mayor
-            return upsert('scores', { name: e.name, role: e.role, wins: e.wins, losses: e.losses, cup: e.cup, points: e.points });
+        uid: () => ses?.user?.id || null,
+        submitMatch: async m => {
+            await refresh();
+            if (ses?.user?.id !== m.uid) return { ok: false, error: 'Sin sesión.' };
+            return call('/rest/v1/rpc/submit_match', { p_match_id: m.id, p_name: m.name, p_role: m.role, p_won: m.won, p_cup: m.cup });
         },
         saveKit: kit => upsert('kits', { kit }),
         fetchLeaderboard: () => call('/rest/v1/scores?select=user_id,name,role,wins,losses,cup,points&order=points.desc&limit=10', null, {}, true)
@@ -2399,6 +2411,22 @@ const rank = (() => {
     const clean = a => (Array.isArray(a) ? a : []).filter(e => e && typeof e.name === 'string').slice(0, 100);
     try { const d = JSON.parse(localStorage.getItem(RKEY)); mine = clean(d?.entries); remote = clean(d?.remote); } catch (e) { }
     const store = () => { try { localStorage.setItem(RKEY, JSON.stringify({ v: 1, entries: mine, remote })); } catch (e) { } };
+    const PKEY = 'sextoSet_pending';
+    let pending = [], status = '', flushing = null;
+    try { const d = JSON.parse(localStorage.getItem(PKEY)); if (Array.isArray(d)) pending = d.filter(m => m && m.id && m.uid).slice(-30); } catch (e) { }
+    const keepPending = () => { try { localStorage.setItem(PKEY, JSON.stringify(pending)); } catch (e) { } };
+    const newId = () => crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+    // Envía de a uno; el id hace que un reintento no sume dos veces
+    function flush() {
+        return flushing ||= (async () => {
+            for (const m of pending.filter(x => x.uid === BackendAPI.uid())) {
+                const r = await BackendAPI.submitMatch(m);
+                if (!r.ok && r.status !== 400) return r; // 400 = dato inválido, se descarta
+                pending = pending.filter(x => x.id !== m.id); keepPending();
+            }
+            return { ok: true };
+        })().finally(() => flushing = null);
+    }
     const esc = t => String(t).replace(/[<>&"']/g, '').slice(0, 14);
     const key = e => `${e.name}|${e.role}`.toLowerCase();
     function card() {
@@ -2407,7 +2435,7 @@ const rank = (() => {
         const rows = [...all.values()].sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0)).slice(0, 10)
             .map(e => `<li><b>${esc(e.name)}</b> · ${esc(e.role)} · ${Number(e.points) || 0} pts</li>`).join('');
         const local = BackendAPI.online ? '' : '<p><small>Modo local: se guarda solo en este equipo.</small></p>';
-        return `<div class="rankc"><h2>Ranking</h2>${rows ? `<ol>${rows}</ol>` : '<p>Jugá un partido para aparecer acá.</p>'}${local}</div>`;
+        return `<div class="rankc"><h2>Ranking</h2>${status ? `<p><small>${status}</small></p>` : ''}${pending.length ? `<p><small>Partidos sin enviar: ${pending.length}</small></p>` : ''}${rows ? `<ol>${rows}</ol>` : '<p>Jugá un partido para aparecer acá.</p>'}${local}</div>`;
     }
     function add(won, cupStage) {
         const name = hero.name || 'Jugador';
@@ -2417,11 +2445,16 @@ const rank = (() => {
         e.points += won ? 3 : 1;
         e.cup = Math.max(e.cup, cupStage);
         e.date = new Date().toISOString().slice(0, 10);
-        store(); BackendAPI.submitScore(e);
+        store();
+        const uid = BackendAPI.uid();
+        if (!uid) return;
+        pending = [...pending, { id: newId(), uid, name: e.name, role: e.role, won, cup: cupStage }].slice(-30);
+        keepPending(); flush();
     }
     async function pull() {
         const r = await BackendAPI.fetchLeaderboard();
         if (r.ok) { remote = clean(r.data); store(); }
+        status = r.ok ? '' : 'Sin conexión: se muestra la última tabla guardada.';
         return r;
     }
     // Al entrar: baja tu fila, la combina con la local, sube la mejor y refresca la tabla
@@ -2435,13 +2468,20 @@ const rank = (() => {
             for (const f of ['wins', 'losses', 'cup', 'points']) e[f] = Math.max(e[f] || 0, saved[f] || 0);
             store();
         }
-        const best = [...mine].sort((a, b) => b.points - a.points)[0];
-        const up = best ? await BackendAPI.submitScore(best) : { ok: true };
+        const up = await flush();
         const table = await pull();
         return up.ok ? table : up;
     }
-    if (BackendAPI.online) pull().then(r => { if (r.ok && document.querySelector('.rankc')) menu(); });
-    return { add, card, sync };
+    const redraw = () => { if (inMenu() && document.querySelector('.rankc')) menu(); };
+    const retry = () => flush().then(pull).then(redraw);
+    const wins = () => mine.reduce((n, e) => n + (e.wins || 0), 0);
+    if (BackendAPI.online) {
+        status = 'Actualizando ranking…';
+        retry();
+        addEventListener('online', retry);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) retry(); });
+    }
+    return { add, card, sync, wins };
 })();
 menu();
 </script>
