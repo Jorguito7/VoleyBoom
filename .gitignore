@@ -1,10 +1,16 @@
 # Generados al compilar
 android/obj/
-android/assets/
 android/classes.dex
 android/u.apk
 android/a.apk
-android/SextoSet.apk
-*.idsig
+# APKs de la aplicación - mantener fuera del repo
+*.apk
+
 # Clave de firma: nunca subirla
 *.keystore
+
+# Configuraciones sensibles - nunca subir
+supabase.sql
+
+# Archivos de proyecto desechados o temporales
+_NODE_MARKER_
